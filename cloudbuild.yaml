@@ -1,0 +1,68 @@
+# Cloud Build CI/CD pipeline for BrandGuard Live:
+# 1) Run unit tests + 18-case QA & prompt-injection eval suite
+# 2) Build & push slim container image to Artifact Registry (asia-south1)
+# 3) Deploy new revision to Cloud Run (scale-to-zero)
+
+substitutions:
+  _REGION: asia-south1
+  _SERVICE: brandguard-live
+  _AR_REPO: brandguard-live
+  _BUCKET: ${PROJECT_ID}-brandguard-assets
+  _RUNTIME_SA: 228308348705-compute@developer.gserviceaccount.com
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+steps:
+  - id: test-and-eval
+    name: python:3.12-slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core libglib2.0-0 libgl1 >/dev/null
+        pip install --no-cache-dir -r requirements.txt >/dev/null
+        PYTHONPATH=. pytest -v tests/test_brandguard.py
+        PYTHONPATH=. python tests/eval_brandguard.py
+
+  - id: docker-build
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}:${SHORT_SHA}
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}:latest
+      - .
+
+  - id: docker-push
+    name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - --all-tags
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}
+
+  - id: cloud-run-deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}:${SHORT_SHA}
+      - --region=${_REGION}
+      - --project=${PROJECT_ID}
+      - --service-account=${_RUNTIME_SA}
+      - --no-invoker-iam-check
+      - --min-instances=0
+      - --max-instances=2
+      - --cpu=1
+      - --memory=1Gi
+      - --concurrency=20
+      - --timeout=120s
+      - --set-env-vars=GOOGLE_CLOUD_PROJECT=${PROJECT_ID},GOOGLE_CLOUD_LOCATION=global,GCP_REGION=${_REGION},BRANDGUARD_STORAGE_BACKEND=gcp,BRANDGUARD_AI_MODE=vertex,BRANDGUARD_USE_SECRET_MANAGER=true,BRANDGUARD_GCS_BUCKET_NAME=${_BUCKET}
+      - --quiet
+
+images:
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}:${SHORT_SHA}
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}:latest

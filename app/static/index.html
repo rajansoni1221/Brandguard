@@ -1,0 +1,1866 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Quno — Creative review and approval</title>
+  <meta name="description" content="Quno helps creative teams review assets against brand guidelines, resolve findings and manage approvals." />
+  <link rel="manifest" href="/static/manifest.webmanifest" />
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/icon-180.png" />
+  <meta name="theme-color" content="#0071e3" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Quno" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --surface-3: #e2e8f0;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-2: #475569;
+      --text-3: #64748b;
+      --accent: #0071e3;
+      --accent-hover: #005bb5;
+      --accent-soft: rgba(0, 113, 227, 0.10);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.10);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --ok: #059669;
+      --ok-soft: rgba(5, 150, 105, 0.12);
+      --checker-a: #e2e8f0;
+      --checker-b: #f1f5f9;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius-ctrl: 10px;
+      --radius-card: 14px;
+      --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #192233;
+      --surface-3: #232f46;
+      --border: #243047;
+      --border-strong: #334361;
+      --text: #f1f5f9;
+      --text-2: #cbd5e1;
+      --text-3: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.16);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.16);
+      --checker-a: #161f30;
+      --checker-b: #1c273b;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html[data-theme="system"] {
+        --bg: #0b0f17;
+        --surface: #121826;
+        --surface-2: #192233;
+        --surface-3: #232f46;
+        --border: #243047;
+        --border-strong: #334361;
+        --text: #f1f5f9;
+        --text-2: #cbd5e1;
+        --text-3: #94a3b8;
+        --accent: #3b82f6;
+        --accent-hover: #2563eb;
+        --accent-soft: rgba(59, 130, 246, 0.16);
+        --danger: #f87171;
+        --danger-soft: rgba(248, 113, 113, 0.16);
+        --warn: #fbbf24;
+        --warn-soft: rgba(251, 191, 36, 0.16);
+        --ok: #34d399;
+        --ok-soft: rgba(52, 211, 153, 0.16);
+        --checker-a: #161f30;
+        --checker-b: #1c273b;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button, input, select, textarea { font-family: inherit; font-size: 15px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 500;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-2); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-danger { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+    .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 13px; }
+    .btn-block { width: 100%; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-2);
+    }
+    .badge-fix { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+    .badge-warn { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+    .badge-pass { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+    .badge-accent { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 13px; font-weight: 600; color: var(--text-2); }
+    .input, select.input, textarea.input {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 12px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+    }
+    textarea.input { min-height: 96px; resize: vertical; }
+
+    /* --- Public Website (#publicView) --- */
+    .pub-header {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .pub-container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    .pub-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; gap: 16px;
+    }
+    .brand-wordmark {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 18px; color: var(--text); letter-spacing: -0.02em;
+    }
+    .brand-wordmark img { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; }
+    .pub-nav-links { display: flex; align-items: center; gap: 16px; }
+    .pub-hero { padding: 72px 0 56px; max-width: 720px; }
+    .pub-hero h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.12; letter-spacing: -0.03em; margin: 0 0 16px; }
+    .pub-hero p { font-size: 18px; color: var(--text-2); margin: 0 0 28px; }
+    .pub-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .pub-section { padding: 56px 0; border-top: 1px solid var(--border); }
+    .pub-section h2 { font-size: 26px; letter-spacing: -0.02em; margin: 0 0 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .pub-cta-band { padding: 64px 0; border-top: 1px solid var(--border); text-align: left; }
+    .pub-footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      font-size: 13px;
+      color: var(--text-3);
+    }
+    .pub-footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    .pub-footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
+
+    /* --- Authenticated Studio (#appShell) --- */
+    .studio-shell {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .ws-pill {
+      padding: 8px 10px;
+      border-radius: var(--radius-ctrl);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-2);
+    }
+    .ws-pill strong { display: block; color: var(--text); font-size: 13px; }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; min-height: 40px; padding: 8px 12px;
+      border-radius: var(--radius-ctrl);
+      border: none; background: transparent;
+      color: var(--text-2); font-size: 14px; font-weight: 500;
+      text-align: left; cursor: pointer;
+    }
+    .nav-item:hover { background: var(--surface-2); color: var(--text); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .sidebar-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+
+    .studio-main { display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
+      flex-wrap: wrap;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .breadcrumb { font-size: 14px; font-weight: 600; color: var(--text); }
+    .brand-switcher { min-height: 36px; padding: 4px 10px; font-size: 13px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); max-width: 260px; }
+
+    .view-body { padding: 24px; max-width: 1440px; width: 100%; margin: 0 auto; }
+    .view-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+    .view-head h1 { font-size: 24px; letter-spacing: -0.02em; margin: 0; }
+    .view-head p { margin: 4px 0 0; color: var(--text-2); font-size: 14px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 16px; }
+    .kpi-label { font-size: 12px; color: var(--text-3); font-weight: 600; }
+    .kpi-val { font-size: 26px; font-weight: 700; margin-top: 4px; letter-spacing: -0.02em; }
+
+    /* Review Workspace */
+    .review-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: 20px;
+      align-items: start;
+    }
+    .canvas-card { padding: 16px; }
+    .canvas-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .seg-group { display: inline-flex; background: var(--surface-2); padding: 3px; border-radius: 10px; border: 1px solid var(--border); flex-wrap: wrap; }
+    .seg-btn {
+      min-height: 32px; padding: 4px 10px; border: none; border-radius: 7px;
+      background: transparent; color: var(--text-2); font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); font-weight: 600; }
+
+    .canvas-stage {
+      position: relative;
+      min-height: 440px;
+      max-height: 68vh;
+      overflow: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background-color: var(--checker-b);
+      background-image: linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .canvas-inner { position: relative; display: inline-block; transform-origin: top center; }
+    .canvas-inner img { display: block; max-width: 100%; height: auto; border-radius: 6px; box-shadow: var(--shadow-md); }
+    .pin-layer { position: absolute; inset: 0; pointer-events: none; }
+    .pin-dot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 26px; height: 26px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      color: #ffffff;
+      font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; pointer-events: auto;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+    .pin-dot.fix { background: var(--danger); }
+    .pin-dot.warn { background: var(--warn); }
+    .pin-dot.pass { background: var(--ok); }
+    .pin-dot.active { transform: translate(-50%, -50%) scale(1.25); outline: 3px solid var(--accent); }
+    .spotlight-box {
+      position: absolute;
+      border: 2px solid var(--accent);
+      background: rgba(0, 113, 227, 0.14);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-card);
+      padding: 24px;
+      text-align: center;
+      background: var(--surface-2);
+      cursor: pointer;
+    }
+    .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); }
+
+    .finding-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .finding-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .finding-meta { font-size: 12px; color: var(--text-3); margin-top: 6px; }
+
+    .breakdown-row { margin-bottom: 10px; }
+    .breakdown-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .bar-track { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { font-size: 12px; color: var(--text-3); font-weight: 600; }
+
+    .banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    .banner-warn { background: var(--warn-soft); border-color: var(--warn); }
+    .banner-danger { background: var(--danger-soft); border-color: var(--danger); }
+    .banner-ok { background: var(--ok-soft); border-color: var(--ok); }
+
+    /* Modals & Mobile Nav */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-panel {
+      width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; box-shadow: var(--shadow-md);
+    }
+
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .mobile-tab {
+      min-height: 44px; border: none; background: transparent; color: var(--text-2);
+      border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .mobile-tab.active { color: var(--accent); background: var(--accent-soft); }
+
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 80;
+      background: var(--text); color: var(--surface);
+      padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 500;
+      box-shadow: var(--shadow-md);
+    }
+
+    @media (max-width: 1024px) {
+      .review-layout { grid-template-columns: minmax(0, 1fr); }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: minmax(0, 1fr); }
+      .grid-2 { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .studio-shell { grid-template-columns: minmax(0, 1fr); padding-bottom: 72px; }
+      .sidebar { display: none; }
+      .mobile-bottom-nav { display: grid; }
+      .view-body { padding: 16px; }
+      .topbar { padding: 10px 16px; }
+      .toast { bottom: 82px; right: 16px; left: 16px; }
+    }
+    @media (max-width: 480px) {
+      .kpi-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div id="offlineBanner" class="banner banner-warn hidden" style="margin:0;border-radius:0;text-align:center;">
+    You're offline. Reconnect to continue.
+  </div>
+
+  <!-- ================= PUBLIC WEBSITE ================= -->
+  <div id="publicView">
+    <header class="pub-header">
+      <div class="pub-container pub-nav">
+        <a href="#top" class="brand-wordmark">
+          <img src="/static/quno.png" alt="Quno logo" />
+          <span>Quno</span>
+        </a>
+        <nav class="pub-nav-links" aria-label="Public navigation">
+          <a href="#how-it-works" class="btn btn-sm">How it works</a>
+          <button type="button" id="btnPublicOpenStudio" class="btn btn-primary btn-sm">Open studio</button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="pub-container">
+      <section class="pub-hero">
+        <h1>Better creative. Fewer mistakes.</h1>
+        <p>Review creative assets against brand guidelines, resolve issues and manage approvals in one workspace.</p>
+        <div class="pub-actions">
+          <button type="button" id="btnHeroOpenStudio" class="btn btn-primary">Open studio</button>
+          <a href="#how-it-works" class="btn">How it works</a>
+        </div>
+      </section>
+
+      <section id="how-it-works" class="pub-section">
+        <h2>How it works</h2>
+        <div class="grid-3">
+          <article class="card">
+            <h3 style="margin-top:0;">Set brand guidelines</h3>
+            <p style="color:var(--text-2);margin-bottom:0;">Upload a brand book or add rules and approved references.</p>
+          </article>
+          <article class="card">
+            <h3 style="margin-top:0;">Review creative</h3>
+            <p style="color:var(--text-2);margin-bottom:0;">Check uploaded assets for relevant brand, copy, visual and technical issues.</p>
+          </article>
+          <article class="card">
+            <h3 style="margin-top:0;">Resolve and approve</h3>
+            <p style="color:var(--text-2);margin-bottom:0;">Compare revisions, address findings and collect sign-off on the final version.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="pub-section">
+        <h2>Made for creative teams</h2>
+        <div class="grid-3">
+          <article class="card">
+            <h3 style="margin-top:0;">Brand consistency</h3>
+            <p style="color:var(--text-2);margin-bottom:0;">Keep verified guidelines, logos and approved references together.</p>
+          </article>
+          <article class="card">
+            <h3 style="margin-top:0;">Actionable feedback</h3>
+            <p style="color:var(--text-2);margin-bottom:0;">Find issues in context with evidence and suggested corrections.</p>
+          </article>
+          <article class="card">
+            <h3 style="margin-top:0;">Version control</h3>
+            <p style="color:var(--text-2);margin-bottom:0;">Review changes and retain a record of decisions.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="pub-cta-band">
+        <h2 style="margin:0 0 16px;">Give every creative a second look.</h2>
+        <button type="button" id="btnFinalOpenStudio" class="btn btn-primary">Open studio</button>
+      </section>
+    </main>
+
+    <footer class="pub-footer">
+      <div class="pub-container pub-footer-inner">
+        <span>Quno &middot; Creative review and approval</span>
+        <div class="pub-footer-links">
+          <button type="button" class="btn btn-sm" id="btnOpenContact">Contact</button>
+          <button type="button" class="btn btn-sm" id="btnOpenPrivacy">Privacy</button>
+          <button type="button" class="btn btn-sm" id="btnOpenTerms">Terms</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================= AUTHENTICATED STUDIO ================= -->
+  <div id="appShell" class="studio-shell hidden">
+    <aside class="sidebar" aria-label="Studio navigation">
+      <div class="brand-wordmark" style="padding:4px 8px;">
+        <img src="/static/quno.png" alt="Quno" />
+        <span>Quno</span>
+      </div>
+      <div class="ws-pill">
+        <strong id="wsNameLabel">Quno Studio</strong>
+        <span>Workspace</span>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" data-nav="review">+ New review</button>
+      <nav class="nav-list">
+        <button type="button" class="nav-item active" data-nav="overview">Overview</button>
+        <button type="button" class="nav-item" data-nav="projects">Projects</button>
+        <button type="button" class="nav-item" data-nav="brands">Brands</button>
+        <button type="button" class="nav-item" data-nav="reviews">Reviews</button>
+        <button type="button" class="nav-item" data-nav="briefs">Briefs</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" class="nav-item" data-nav="settings">Settings</button>
+        <button type="button" class="nav-item" data-nav="help">Help</button>
+        <button type="button" class="nav-item" id="btnSignOut">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="studio-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="breadcrumb" id="topbarBreadcrumb">Overview</span>
+          <label for="globalBrandSelect" class="sr-only">Active brand</label>
+          <select id="globalBrandSelect" class="brand-switcher"></select>
+          <span class="badge" id="topbarVersionBadge">Guideline v1</span>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="btn btn-sm" data-nav="review">+ New review</button>
+          <button type="button" class="btn btn-sm" id="btnThemeToggle" aria-label="Switch appearance theme">Theme: System</button>
+          <button type="button" class="btn btn-sm" id="btnTopSignOut">Sign out</button>
+        </div>
+      </header>
+
+      <main class="view-body">
+        <!-- OVERVIEW -->
+        <section id="view-overview" class="studio-view">
+          <div class="view-head">
+            <div>
+              <h1>Overview</h1>
+              <p>Keep track of projects, reviews and approvals.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" data-nav="review">New review</button>
+              <button type="button" class="btn" data-nav="brands">Add brand</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Awaiting review</div><div class="kpi-val" id="kpiAwaiting">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Needs changes</div><div class="kpi-val" id="kpiChanges">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Approved</div><div class="kpi-val" id="kpiApproved">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">In progress</div><div class="kpi-val" id="kpiProgress">0</div></div>
+          </div>
+
+          <div id="overviewEmpty" class="card hidden" style="text-align:center;padding:36px;">
+            <h2 style="margin-top:0;">Start your first review.</h2>
+            <p style="color:var(--text-2);">Add brand guidelines and upload an asset to get actionable feedback.</p>
+            <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" data-nav="review">New review</button>
+              <button type="button" class="btn" data-nav="brands">Add brand</button>
+            </div>
+          </div>
+
+          <div id="overviewData" class="grid-2">
+            <div class="card">
+              <h2 style="margin-top:0;font-size:17px;">Recent projects</h2>
+              <div id="overviewProjectsList"></div>
+            </div>
+            <div class="card">
+              <h2 style="margin-top:0;font-size:17px;">Your reviews</h2>
+              <div id="overviewReviewsList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROJECTS -->
+        <section id="view-projects" class="studio-view hidden">
+          <div class="view-head">
+            <div>
+              <h1>Projects</h1>
+              <p>Organize campaigns, brand profiles and asset reviews.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnShowCreateProject">Create project</button>
+          </div>
+
+          <div id="createProjectCard" class="card hidden" style="margin-bottom:20px;">
+            <h2 style="margin-top:0;font-size:18px;">Create project</h2>
+            <div class="grid-2">
+              <div class="field">
+                <label for="projName">Project name</label>
+                <input id="projName" class="input" type="text" placeholder="Summer Launch" />
+              </div>
+              <div class="field">
+                <label for="projBrand">Brand</label>
+                <select id="projBrand" class="input"></select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="projDesc">Description (optional)</label>
+                <input id="projDesc" class="input" type="text" placeholder="Campaign scope and deliverables" />
+              </div>
+              <div class="field">
+                <label for="projDue">Due date (optional)</label>
+                <input id="projDue" class="input" type="date" />
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button type="button" class="btn btn-primary" id="btnCreateProject">Create project</button>
+              <button type="button" class="btn" id="btnCancelProject">Cancel</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px;">
+              <input id="projectSearch" class="input" style="max-width:300px;" placeholder="Search projects" />
+              <div class="seg-group" id="projectFilterGroup">
+                <button type="button" class="seg-btn active" data-pfilter="active">Active</button>
+                <button type="button" class="seg-btn" data-pfilter="archived">Archived</button>
+                <button type="button" class="seg-btn" data-pfilter="all">All</button>
+              </div>
+            </div>
+            <div id="projectsTableWrap" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- BRANDS -->
+        <section id="view-brands" class="studio-view hidden">
+          <div class="view-head">
+            <div>
+              <h1>Brands</h1>
+              <p>Set up the rules used to review this brand's creative.</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <label style="font-size:13px;display:inline-flex;align-items:center;gap:6px;">
+                <input type="checkbox" id="chkShowArchivedBrands" /> Show archived
+              </label>
+              <button type="button" class="btn btn-primary" id="btnToggleAddBrand">Add brand</button>
+            </div>
+          </div>
+
+          <div id="addBrandCard" class="card hidden" style="margin-bottom:20px;">
+            <h2 style="margin-top:0;font-size:18px;">Add brand</h2>
+            <div class="grid-2">
+              <div class="field">
+                <label for="newBrandName">Brand name</label>
+                <input id="newBrandName" class="input" placeholder="Enter brand name" />
+              </div>
+              <div class="field">
+                <label for="newBrandColors">Color palette (HEX)</label>
+                <input id="newBrandColors" class="input" placeholder="#1A237E, #FF6F00, #FFFFFF" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="newBrandFonts">Typography</label>
+                <input id="newBrandFonts" class="input" placeholder="Montserrat, Inter" />
+              </div>
+              <div class="field">
+                <label for="newBrandForbidden">Prohibited terms</label>
+                <input id="newBrandForbidden" class="input" placeholder="CHEAP, GUARANTEED" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="newBrandDisclaimers">Required disclosures</label>
+                <input id="newBrandDisclaimers" class="input" placeholder="*Terms apply." />
+              </div>
+              <div class="field">
+                <label for="newBrandPdf">Upload brand book (PDF, up to 15 MB)</label>
+                <input id="newBrandPdf" class="input" type="file" accept="application/pdf" />
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button type="button" class="btn btn-primary" id="btnCreateBrand">Publish guidelines</button>
+              <button type="button" class="btn" id="btnCancelAddBrand">Cancel</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="margin-bottom:14px;">
+              <input id="brandSearch" class="input" style="max-width:300px;" placeholder="Search brands" />
+            </div>
+            <div id="brandsList"></div>
+          </div>
+        </section>
+
+        <!-- NEW REVIEW & REVIEW DETAIL -->
+        <section id="view-review" class="studio-view hidden">
+          <div class="view-head">
+            <div>
+              <h1>New review</h1>
+              <p>Select a project and brand, then upload assets for review.</p>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:20px;">
+            <div class="grid-2">
+              <div class="field">
+                <label for="reviewProjectSelect">Project</label>
+                <select id="reviewProjectSelect" class="input"></select>
+              </div>
+              <div class="field">
+                <label for="reviewBrandSelect">Brand</label>
+                <select id="reviewBrandSelect" class="input"></select>
+              </div>
+            </div>
+            <div id="brandSwitchNotice" class="banner banner-warn hidden">
+              Changing the brand requires a new review against its guidelines.
+            </div>
+            <div id="uploadDropzone" class="dropzone" tabindex="0" role="button" aria-label="Add assets">
+              <p style="margin:0 0 6px;font-weight:600;">Add assets</p>
+              <p style="margin:0 0 12px;color:var(--text-2);font-size:13px;">Drag files here or choose files. Supports PNG, JPEG, WebP (up to 15 MB) and MP4 (up to 50 MB).</p>
+              <input id="reviewFileInput" type="file" accept="image/png,image/jpeg,image/webp,video/mp4" class="hidden" />
+              <button type="button" class="btn" id="btnChooseFiles">Choose files</button>
+              <div id="selectedFileInfo" style="margin-top:10px;font-size:13px;color:var(--text-2);"></div>
+            </div>
+            <div class="grid-2" style="margin-top:14px;">
+              <div class="field" style="margin-bottom:0;">
+                <label for="reviewInstructions">Review instructions (optional)</label>
+                <input id="reviewInstructions" class="input" placeholder="Mention any specific checks or context." />
+              </div>
+              <div style="display:flex;align-items:flex-end;gap:10px;">
+                <button type="button" class="btn btn-primary" id="btnRunReview" disabled>Run review</button>
+                <span id="reviewRunStatus" style="font-size:13px;color:var(--text-2);"></span>
+              </div>
+            </div>
+          </div>
+
+          <div id="reviewResultPanel" class="review-layout hidden">
+            <div class="card canvas-card">
+              <div class="canvas-toolbar">
+                <div class="seg-group" id="canvasTabGroup">
+                  <button type="button" class="seg-btn" data-ctab="original">Original</button>
+                  <button type="button" class="seg-btn active" data-ctab="annotated">Annotated</button>
+                  <button type="button" class="seg-btn" data-ctab="compare">Compare</button>
+                  <button type="button" class="seg-btn hidden" id="tabConceptPreview" data-ctab="concept">Concept preview</button>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" id="btnZoomOut" aria-label="Zoom out">-</button>
+                  <span id="zoomLabel" style="font-size:13px;min-width:44px;text-align:center;">100%</span>
+                  <button type="button" class="btn btn-sm" id="btnZoomIn" aria-label="Zoom in">+</button>
+                  <button type="button" class="btn btn-sm" id="btnZoomFit" aria-label="Fit to screen">Fit</button>
+                  <button type="button" class="btn btn-sm" id="btnTogglePins">Hide annotations</button>
+                </div>
+              </div>
+
+              <div class="canvas-stage" id="canvasStage">
+                <div class="canvas-inner" id="canvasInner">
+                  <img id="canvasImg" alt="Creative asset under review" />
+                  <div class="pin-layer" id="pinLayer"></div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+                <button type="button" class="btn btn-sm" id="btnGenerateConcept">Generate concept preview</button>
+                <button type="button" class="btn btn-sm" id="btnExportPdf">Export report</button>
+                <button type="button" class="btn btn-sm" id="btnDownloadPng">Download annotated PNG</button>
+                <button type="button" class="btn btn-sm" id="btnUploadNewVersion">Upload new version</button>
+                <input id="newVersionInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+              </div>
+              <div id="conceptAdvisoryNote" class="banner hidden" style="margin-top:10px;margin-bottom:0;">
+                Illustrative concept &middot; Not approved. Explore an illustrative correction; this will not change the original artwork.
+              </div>
+            </div>
+
+            <aside class="card">
+              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:12px;color:var(--text-3);font-weight:600;">Quality score</div>
+                  <div style="font-size:28px;font-weight:700;" id="scoreDisplay">--/100</div>
+                </div>
+                <span class="badge" id="workflowStatusBadge">Awaiting review</span>
+              </div>
+              <div style="font-size:13px;color:var(--text-2);margin-top:6px;" id="coverageMeta"></div>
+              <div id="platformChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
+
+              <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+              <h3 style="margin:0 0 10px;font-size:14px;">Score breakdown</h3>
+              <div id="scoreBreakdownList"></div>
+
+              <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <h3 style="margin:0;font-size:14px;">Findings</h3>
+              </div>
+              <div class="seg-group" id="findingFilterGroup" style="margin-bottom:10px;width:100%;">
+                <button type="button" class="seg-btn active" data-ffilter="all">All</button>
+                <button type="button" class="seg-btn" data-ffilter="FIX">Required issues</button>
+                <button type="button" class="seg-btn" data-ffilter="WARN">Recommendations</button>
+                <button type="button" class="seg-btn" data-ffilter="PASS">Passed</button>
+              </div>
+              <div id="findingsList"></div>
+
+              <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+              <h3 style="margin:0 0 8px;font-size:14px;">Approval</h3>
+              <p id="approvalBlockedMsg" class="banner banner-danger hidden" style="font-size:13px;">
+                Resolve required issues and verify incomplete required checks before approval.
+              </p>
+              <div id="signoffSummary" class="banner banner-ok hidden" style="font-size:13px;"></div>
+              <div class="field">
+                <label for="approvalNote">Feedback or exception reason</label>
+                <input id="approvalNote" class="input" placeholder="Explain what needs to change or exception reason" />
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="btnApproveVersion">Approve version</button>
+                <button type="button" class="btn btn-sm" id="btnRequestChanges">Request changes</button>
+                <button type="button" class="btn btn-sm" id="btnRequestException">Request exception</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- REVIEWS (MERGED HISTORY) -->
+        <section id="view-reviews" class="studio-view hidden">
+          <div class="view-head">
+            <div>
+              <h1>Reviews</h1>
+              <p>Search past creative reviews, versions and approval records.</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-nav="review">New review</button>
+          </div>
+          <div class="card">
+            <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px;">
+              <input id="reviewSearchInput" class="input" style="max-width:320px;" placeholder="Search by asset, project or brand" />
+              <button type="button" class="btn btn-sm" id="btnClearReviewFilters">Clear filters</button>
+            </div>
+            <div id="reviewsTableWrap" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- BRIEFS -->
+        <section id="view-briefs" class="studio-view hidden">
+          <div class="view-head">
+            <div>
+              <h1>Briefs</h1>
+              <p>Analyze client briefs, surface missing details and explore concept suggestions.</p>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:20px;">
+            <div class="grid-2">
+              <div class="field">
+                <label for="briefBrandSelect">Brand</label>
+                <select id="briefBrandSelect" class="input"></select>
+              </div>
+              <div class="field">
+                <label for="briefPdfInput">Upload PDF (optional)</label>
+                <input id="briefPdfInput" class="input" type="file" accept="application/pdf" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="briefTextInput">Paste brief or email</label>
+              <textarea id="briefTextInput" class="input" placeholder="Paste the client brief, email or requirements."></textarea>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="btnAnalyzeBrief">Analyze brief</button>
+              <button type="button" class="btn hidden" id="btnBriefNoBrand">Analyze without brand rules</button>
+            </div>
+          </div>
+
+          <div id="briefMismatchBanner" class="banner banner-warn hidden"></div>
+          <div id="briefResultCard" class="card hidden"></div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="view-settings" class="studio-view hidden">
+          <div class="view-head">
+            <div>
+              <h1>Settings</h1>
+              <p>Manage workspace appearance, integrations and device connections.</p>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h2 style="margin-top:0;font-size:17px;">Preferences</h2>
+              <div class="field">
+                <label for="prefThemeSelect">Appearance</label>
+                <select id="prefThemeSelect" class="input">
+                  <option value="system">System</option>
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 style="margin-top:0;font-size:17px;">Devices</h2>
+              <p style="color:var(--text-2);font-size:14px;">Add Quno to this device for quick access.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                <button type="button" class="btn btn-sm hidden" id="btnInstallPwa">Install app</button>
+                <span id="pwaInstallHint" style="font-size:13px;color:var(--text-3);">Install directly from your mobile or desktop browser once deployed over HTTPS:</span>
+              </div>
+              <ul style="margin:0 0 14px;padding-left:18px;font-size:13px;color:var(--text-2);">
+                <li><strong>iPhone / iPad (Safari):</strong> Tap <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong>.</li>
+                <li><strong>Android (Chrome):</strong> Tap <strong>Install app</strong> (or browser menu &rarr; <strong>Install app</strong>).</li>
+                <li><strong>Mac / Windows (Chrome / Edge):</strong> Click the install icon in the address bar.</li>
+              </ul>
+              <div style="border-top:1px solid var(--border);padding-top:12px;">
+                <strong style="font-size:14px;">Watch an export folder (desktop-only)</strong>
+                <p style="font-size:13px;color:var(--text-2);margin:4px 0 0;">Optional desktop watcher script monitors an authorized local export folder and submits new assets to your configured workspace.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+              <div>
+                <h2 style="margin:0;font-size:17px;">Integrations</h2>
+                <p style="margin:4px 0 0;color:var(--text-2);font-size:14px;">Connect supported tools to your workspace.</p>
+              </div>
+              <span class="badge badge-warn">Simulation</span>
+            </div>
+            <div id="integrationsGrid" class="grid-3"></div>
+            <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px;">
+              <h3 style="margin:0 0 8px;font-size:15px;">Test integration</h3>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                <select id="simChannel" class="input" style="max-width:200px;">
+                  <option value="slack">Slack</option>
+                  <option value="teams">Microsoft Teams</option>
+                  <option value="whatsapp">WhatsApp</option>
+                </select>
+                <button type="button" class="btn btn-sm" id="btnRunIntegrationSim">Run test</button>
+              </div>
+              <div id="simOutput" class="banner hidden" style="margin-top:12px;margin-bottom:0;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HELP -->
+        <section id="view-help" class="studio-view hidden">
+          <div class="view-head">
+            <div>
+              <h1>Help</h1>
+              <p>Guidance, scoring reference and sample assets for evaluation.</p>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h2 style="margin-top:0;font-size:17px;">Try a sample</h2>
+              <p style="font-size:13px;color:var(--text-2);">Sample asset &middot; Not a client project.</p>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <button type="button" class="btn" id="btnSampleDefective">Sample image with issues</button>
+                <button type="button" class="btn" id="btnSampleCompliant">Sample image without configured issues</button>
+                <button type="button" class="btn" id="btnSampleVideo">Sample vertical video</button>
+              </div>
+            </div>
+            <div class="card">
+              <h2 style="margin-top:0;font-size:17px;">Review and scoring</h2>
+              <ul style="margin:0;padding-left:18px;color:var(--text-2);font-size:14px;">
+                <li>Brand compliance (30%), Copy and content (20%), Visual craft (20%), Technical specifications (15%), Product/reference accuracy (15%).</li>
+                <li>Required rules block approval if failed or unverified.</li>
+                <li>Concept previews are illustrative only and never alter original files.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+      <button type="button" class="mobile-tab active" data-nav="overview">Overview</button>
+      <button type="button" class="mobile-tab" data-nav="projects">Projects</button>
+      <button type="button" class="mobile-tab" data-nav="reviews">Reviews</button>
+      <button type="button" class="mobile-tab" id="btnMobileMore">More</button>
+    </nav>
+  </div>
+
+  <!-- ================= UNLOCK WORKSPACE MODAL ================= -->
+  <div id="unlockModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="unlockTitle">
+    <div class="modal-panel">
+      <h2 id="unlockTitle" style="margin-top:0;">Unlock workspace</h2>
+      <p style="color:var(--text-2);font-size:14px;">Enter your workspace key to open Quno.</p>
+      <form id="unlockForm">
+        <div class="field">
+          <label for="unlockKeyInput">Workspace key</label>
+          <input id="unlockKeyInput" class="input" type="password" autocomplete="current-password" required />
+        </div>
+        <div id="unlockError" class="banner banner-danger hidden"></div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button type="button" class="btn" id="btnCancelUnlock">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitUnlock">Unlock workspace</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= INFO / CONTACT / MORE MODAL ================= -->
+  <div id="infoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <h2 id="infoModalTitle" style="margin:0;font-size:18px;"></h2>
+        <button type="button" class="btn btn-sm" id="btnCloseInfoModal">Close</button>
+      </div>
+      <div id="infoModalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    const COPY = {
+      brandName: "Quno",
+      invalidKey: "Invalid or expired workspace key. Check your key and try again.",
+      connecting: "Connecting to workspace…",
+      noBrands: "Select a brand to apply its guidelines.",
+      simComplete: "Simulation complete. No live message was sent.",
+      genericError: "Something went wrong. Try again."
+    };
+
+    const state = {
+      authenticated: false,
+      brands: [],
+      projects: [],
+      audits: [],
+      activeBrandId: "",
+      activeAudit: null,
+      activeFile: null,
+      activeTab: "annotated",
+      findingFilter: "all",
+      selectedFindingId: null,
+      showPins: true,
+      zoom: 1,
+      conceptUrl: "",
+      theme: localStorage.getItem("quno_theme") || "system",
+      deferredPrompt: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    function applyTheme(t) {
+      state.theme = t;
+      localStorage.setItem("quno_theme", t);
+      document.documentElement.setAttribute("data-theme", t);
+      $("btnThemeToggle").textContent = "Theme: " + t.charAt(0).toUpperCase() + t.slice(1);
+      if ($("prefThemeSelect")) $("prefThemeSelect").value = t;
+    }
+
+    async function apiFetch(url, opts = {}) {
+      const res = await fetch(url, { credentials: "same-origin", ...opts });
+      if (res.status === 401) {
+        state.authenticated = false;
+        showPublic();
+        openUnlockModal();
+        throw new Error("Your session has expired. Sign in to continue.");
+      }
+      return res;
+    }
+
+    function showPublic() {
+      $("publicView").classList.remove("hidden");
+      $("appShell").classList.add("hidden");
+    }
+
+    function showStudio() {
+      $("publicView").classList.add("hidden");
+      $("appShell").classList.remove("hidden");
+    }
+
+    function openUnlockModal() {
+      $("unlockError").classList.add("hidden");
+      $("unlockModal").classList.remove("hidden");
+      $("unlockKeyInput").focus();
+    }
+
+    function closeUnlockModal() {
+      $("unlockModal").classList.add("hidden");
+    }
+
+    function navigateTo(viewName) {
+      document.querySelectorAll(".studio-view").forEach((v) => v.classList.add("hidden"));
+      const target = $("view-" + viewName);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll(".nav-item[data-nav], .mobile-tab[data-nav]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.nav === viewName);
+      });
+
+      const titles = {
+        overview: "Overview",
+        projects: "Projects",
+        brands: "Brands",
+        review: "New review",
+        reviews: "Reviews",
+        briefs: "Briefs",
+        settings: "Settings",
+        help: "Help"
+      };
+      $("topbarBreadcrumb").textContent = titles[viewName] || "Overview";
+      if (viewName === "overview") renderOverview();
+      if (viewName === "projects") renderProjects();
+      if (viewName === "brands") renderBrands();
+      if (viewName === "reviews") renderReviewsTable();
+      if (viewName === "settings") loadIntegrations();
+    }
+
+    async function loadWorkspaceData() {
+      const incArch = $("chkShowArchivedBrands")?.checked ? "?include_archived=true" : "";
+      const [bRes, pRes, aRes] = await Promise.all([
+        apiFetch("/api/brands" + incArch),
+        apiFetch("/api/projects?include_archived=true"),
+        apiFetch("/api/audits")
+      ]);
+      state.brands = await bRes.json();
+      state.projects = await pRes.json();
+      state.audits = await aRes.json();
+
+      if (!state.activeBrandId || !state.brands.some((b) => b.brand_id === state.activeBrandId)) {
+        const firstActive = state.brands.find((b) => b.status !== "archived") || state.brands[0];
+        state.activeBrandId = firstActive ? firstActive.brand_id : "";
+      }
+      populateSelectors();
+      renderOverview();
+      renderProjects();
+      renderBrands();
+      renderReviewsTable();
+    }
+
+    function populateSelectors() {
+      const activeBrands = state.brands.filter((b) => b.status !== "archived");
+      const brandOpts = activeBrands.map((b) => `<option value="${b.brand_id}">${escapeHtml(b.name)} (v${b.version})</option>`).join("");
+
+      $("globalBrandSelect").innerHTML = brandOpts || '<option value="">No brands</option>';
+      if (state.activeBrandId) $("globalBrandSelect").value = state.activeBrandId;
+
+      $("reviewBrandSelect").innerHTML = '<option value="">Select brand</option>' + brandOpts;
+      if (state.activeBrandId) $("reviewBrandSelect").value = state.activeBrandId;
+
+      $("projBrand").innerHTML = '<option value="">Select a brand</option>' + brandOpts;
+      $("briefBrandSelect").innerHTML = '<option value="">No brand selected</option>' + brandOpts;
+
+      const activeProj = state.projects.filter((p) => p.status !== "archived");
+      $("reviewProjectSelect").innerHTML = '<option value="">Select project (optional)</option>' +
+        activeProj.map((p) => `<option value="${p.project_id}">${escapeHtml(p.name)}</option>`).join("");
+
+      const activeBrand = state.brands.find((b) => b.brand_id === state.activeBrandId);
+      $("topbarVersionBadge").textContent = activeBrand ? `Guideline v${activeBrand.version} · Safe ${activeBrand.safe_zone_margin_pct}%` : "No brand";
+      updateRunReviewButton();
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function mapWorkflowStatus(summary, signoff) {
+      if (signoff) {
+        if (signoff.decision === "CHANGES_REQUESTED") return "Needs changes";
+        return "Approved";
+      }
+      if (!summary) return "Not submitted";
+      if (summary.approval_status === "Manual Review Required" || summary.unverified_count > 0) return "Needs verification";
+      if (summary.fix_count > 0 || summary.hard_blocker_count > 0) return "Needs changes";
+      return "Awaiting review";
+    }
+
+    function renderOverview() {
+      let awaiting = 0, changes = 0, approved = 0, progress = 0;
+      state.audits.forEach((a) => {
+        const ws = mapWorkflowStatus(a.summary, a.director_signoff);
+        if (ws === "Awaiting review") awaiting++;
+        else if (ws === "Needs changes") changes++;
+        else if (ws === "Approved") approved++;
+        else progress++;
+      });
+      $("kpiAwaiting").textContent = awaiting;
+      $("kpiChanges").textContent = changes;
+      $("kpiApproved").textContent = approved;
+      $("kpiProgress").textContent = progress;
+
+      if (state.audits.length === 0 && state.projects.length === 0) {
+        $("overviewEmpty").classList.remove("hidden");
+        $("overviewData").classList.add("hidden");
+        return;
+      }
+      $("overviewEmpty").classList.add("hidden");
+      $("overviewData").classList.remove("hidden");
+
+      $("overviewProjectsList").innerHTML = state.projects.slice(0, 5).map((p) => `
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+          <div><strong>${escapeHtml(p.name)}</strong><div style="font-size:12px;color:var(--text-3);">${escapeHtml(p.status)}</div></div>
+          <button type="button" class="btn btn-sm" onclick="navigateTo('projects')">Open</button>
+        </div>
+      `).join("") || '<p style="color:var(--text-3);font-size:14px;">No projects yet.</p>';
+
+      $("overviewReviewsList").innerHTML = state.audits.slice(0, 5).map((a) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+          <div>
+            <strong>${escapeHtml(a.brand_name)}</strong>
+            <div style="font-size:12px;color:var(--text-3);">${a.summary.score_pct}/100 · ${escapeHtml(mapWorkflowStatus(a.summary, a.director_signoff))}</div>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="openReview('${a.audit_id}')">Open</button>
+        </div>
+      `).join("") || '<p style="color:var(--text-3);font-size:14px;">No reviews yet.</p>';
+    }
+
+    function renderProjects() {
+      const q = ($("projectSearch")?.value || "").trim().toLowerCase();
+      const filter = document.querySelector("#projectFilterGroup .seg-btn.active")?.dataset.pfilter || "active";
+      const rows = state.projects.filter((p) => {
+        if (filter !== "all" && p.status !== filter) return false;
+        if (q && !p.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!rows.length) {
+        $("projectsTableWrap").innerHTML = '<p style="color:var(--text-3);">No projects yet.</p>';
+        return;
+      }
+      $("projectsTableWrap").innerHTML = `<table>
+        <thead><tr><th>Project</th><th>Brand</th><th>Status</th><th>Updated</th><th>Actions</th></tr></thead>
+        <tbody>${rows.map((p) => {
+          const b = state.brands.find((x) => x.brand_id === p.brand_id);
+          return `<tr>
+            <td><strong>${escapeHtml(p.name)}</strong></td>
+            <td>${escapeHtml(b ? b.name : p.brand_id)}</td>
+            <td><span class="badge">${escapeHtml(p.status)}</span></td>
+            <td>${escapeHtml((p.updated_at || "").slice(0, 10))}</td>
+            <td>
+              ${p.status === "archived"
+                ? `<button type="button" class="btn btn-sm" onclick="toggleProjectArchive('${p.project_id}', false)">Restore</button>`
+                : `<button type="button" class="btn btn-sm" onclick="toggleProjectArchive('${p.project_id}', true)">Archive</button>`}
+            </td>
+          </tr>`;
+        }).join("")}</tbody>
+      </table>`;
+    }
+
+    async function toggleProjectArchive(projectId, archive) {
+      await apiFetch(`/api/projects/${projectId}/${archive ? "archive" : "restore"}`, { method: "POST" });
+      showToast(archive ? "Project archived." : "Project restored.");
+      await loadWorkspaceData();
+    }
+
+    function renderBrands() {
+      const q = ($("brandSearch")?.value || "").trim().toLowerCase();
+      const rows = state.brands.filter((b) => !q || b.name.toLowerCase().includes(q) || (b.client_name || "").toLowerCase().includes(q));
+      $("brandsList").innerHTML = rows.map((b) => `
+        <div class="card" style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+            <div>
+              <strong>${escapeHtml(b.name)}</strong>
+              <span class="badge" style="margin-left:6px;">v${b.version}</span>
+              <span class="badge">${escapeHtml(b.status)}</span>
+              <div style="font-size:13px;color:var(--text-2);margin-top:6px;">
+                Palette: ${escapeHtml((b.primary_hex_palette || []).join(", ")) || "None"} &middot; Fonts: ${escapeHtml((b.approved_fonts || []).join(", ")) || "None"} &middot; Safe zone: ${b.safe_zone_margin_pct}%
+              </div>
+              <div style="font-size:12px;color:var(--text-3);margin-top:2px;">
+                Prohibited: ${escapeHtml((b.forbidden_terms || []).join(", ")) || "None"} &middot; Disclosures: ${escapeHtml((b.required_disclaimers || []).join(", ")) || "None"}
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" onclick="selectBrand('${b.brand_id}')">Select</button>
+              <button type="button" class="btn btn-sm" onclick="duplicateBrand('${b.brand_id}')">Duplicate</button>
+              ${b.status === "archived"
+                ? `<button type="button" class="btn btn-sm" onclick="archiveBrand('${b.brand_id}', false)">Restore</button>`
+                : `<button type="button" class="btn btn-sm" onclick="archiveBrand('${b.brand_id}', true)">Archive</button>`}
+            </div>
+          </div>
+        </div>
+      `).join("") || '<p style="color:var(--text-3);">No brands found.</p>';
+    }
+
+    function selectBrand(brandId) {
+      state.activeBrandId = brandId;
+      populateSelectors();
+      showToast("Brand selected.");
+    }
+
+    async function duplicateBrand(brandId) {
+      await apiFetch(`/api/brands/${brandId}/duplicate`, { method: "POST" });
+      showToast("Brand duplicated.");
+      await loadWorkspaceData();
+    }
+
+    async function archiveBrand(brandId, archive) {
+      await apiFetch(`/api/brands/${brandId}/${archive ? "archive" : "restore"}`, { method: "POST" });
+      showToast(archive ? "Brand archived." : "Brand restored.");
+      await loadWorkspaceData();
+    }
+
+    function renderReviewsTable() {
+      const q = ($("reviewSearchInput")?.value || "").trim().toLowerCase();
+      const rows = state.audits.filter((a) => !q || a.brand_name.toLowerCase().includes(q) || a.audit_id.toLowerCase().includes(q));
+      if (!rows.length) {
+        $("reviewsTableWrap").innerHTML = '<p style="color:var(--text-3);">No reviews yet. Run a review to see results here.</p>';
+        return;
+      }
+      $("reviewsTableWrap").innerHTML = `<table>
+        <thead><tr><th>Asset / ID</th><th>Brand</th><th>Status</th><th>Quality score</th><th>Updated</th><th>Action</th></tr></thead>
+        <tbody>${rows.map((a) => `
+          <tr>
+            <td><strong>${escapeHtml(a.audit_id)}</strong> (${escapeHtml(a.asset_type)})</td>
+            <td>${escapeHtml(a.brand_name)} · v${a.guideline_version}</td>
+            <td><span class="badge">${escapeHtml(mapWorkflowStatus(a.summary, a.director_signoff))}</span></td>
+            <td>${a.summary.score_pct}/100</td>
+            <td>${escapeHtml((a.created_at || "").slice(0, 10))}</td>
+            <td><button type="button" class="btn btn-sm" onclick="openReview('${a.audit_id}')">Open</button></td>
+          </tr>
+        `).join("")}</tbody>
+      </table>`;
+    }
+
+    async function openReview(auditId) {
+      const res = await apiFetch(`/api/audits/${auditId}`);
+      state.activeAudit = await res.json();
+      state.conceptUrl = "";
+      $("tabConceptPreview").classList.add("hidden");
+      $("conceptAdvisoryNote").classList.add("hidden");
+      navigateTo("review");
+      renderReviewDetail();
+    }
+
+    function updateRunReviewButton() {
+      const hasBrand = Boolean($("reviewBrandSelect").value);
+      const hasFile = Boolean(state.activeFile);
+      $("btnRunReview").disabled = !(hasBrand && hasFile);
+    }
+
+    async function runReviewUpload() {
+      const brandId = $("reviewBrandSelect").value;
+      if (!brandId) { showToast("Select a brand."); return; }
+      if (!state.activeFile) { showToast("Add at least one supported file."); return; }
+
+      const isVideo = state.activeFile.name.toLowerCase().endsWith(".mp4") || state.activeFile.type.includes("video");
+      const endpoint = isVideo ? "/api/audit/video" : "/api/audit/image";
+      const fd = new FormData();
+      fd.append("brand_id", brandId);
+      fd.append("designer_note", $("reviewInstructions").value || "");
+      fd.append("file", state.activeFile);
+
+      $("btnRunReview").disabled = true;
+      $("reviewRunStatus").textContent = `Reviewing ${state.activeFile.name}…`;
+      try {
+        const res = await apiFetch(endpoint, { method: "POST", body: fd });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || "Review couldn't be completed.");
+        }
+        state.activeAudit = await res.json();
+        state.conceptUrl = "";
+        $("tabConceptPreview").classList.add("hidden");
+        $("conceptAdvisoryNote").classList.add("hidden");
+        $("reviewRunStatus").textContent = `Review complete. ${(state.activeAudit.latency_ms / 1000).toFixed(2)}s elapsed`;
+        renderReviewDetail();
+        await loadWorkspaceData();
+      } catch (e) {
+        $("reviewRunStatus").textContent = e.message;
+      } finally {
+        updateRunReviewButton();
+      }
+    }
+
+    async function runSampleAsset(kind) {
+      const brandId = state.activeBrandId || (state.brands[0] && state.brands[0].brand_id);
+      if (!brandId) { showToast("Add a brand first."); return; }
+      const fileMap = {
+        defective_post: ["/api/samples/defective_post", "sample_creative_defective.png", "image/png"],
+        compliant_post: ["/api/samples/compliant_post", "sample_creative_compliant.png", "image/png"],
+        defective_reel: ["/api/samples/defective_reel", "sample_reel_defective.mp4", "video/mp4"]
+      };
+      const [url, fname, mime] = fileMap[kind];
+      const res = await apiFetch(url);
+      if (!res.ok) { showToast("Sample asset unavailable."); return; }
+      const blob = await res.blob();
+      state.activeFile = new File([blob], fname, { type: mime });
+      $("selectedFileInfo").textContent = `${fname} (${Math.round(blob.size / 1024)} KB) · Sample asset · Not a client project.`;
+      navigateTo("review");
+      await runReviewUpload();
+    }
+
+    function renderReviewDetail() {
+      const a = state.activeAudit;
+      if (!a) return;
+      $("reviewResultPanel").classList.remove("hidden");
+      $("scoreDisplay").textContent = `${a.summary.score_pct}/100`;
+      const evaluated = Math.max(0, (a.findings || []).length - (a.summary.unverified_count || 0));
+      const applicable = (a.findings || []).length;
+      $("coverageMeta").textContent = `Coverage: ${evaluated} of ${applicable} applicable checks · Required issues: ${a.summary.fix_count} · Unverified checks: ${a.summary.unverified_count || 0}`;
+      $("workflowStatusBadge").textContent = mapWorkflowStatus(a.summary, a.director_signoff);
+
+      $("platformChips").innerHTML = (a.summary.compatible_platforms || []).map((p) => `<span class="badge badge-accent">${escapeHtml(p)}</span>`).join("");
+
+      const pillarLabels = {
+        brand: "Brand compliance",
+        copy: "Copy and content",
+        visual_photo: "Visual craft",
+        safe_zone: "Technical specifications",
+        logo: "Product/reference accuracy"
+      };
+      const bd = a.summary.category_breakdown || {};
+      $("scoreBreakdownList").innerHTML = Object.entries(pillarLabels).map(([k, label]) => {
+        const info = bd[k] || { score_pct: a.summary.category_scores?.[k] ?? 100, earned: "-", possible: "-" };
+        return `<div class="breakdown-row">
+          <div class="breakdown-top"><span>${label}</span><span>${info.score_pct}% (${info.earned}/${info.possible})</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${info.score_pct}%"></div></div>
+        </div>`;
+      }).join("");
+
+      const frame = a.proof_frames && a.proof_frames[0];
+      if (frame) {
+        const imgUrl = state.activeTab === "concept" && state.conceptUrl
+          ? state.conceptUrl
+          : (state.activeTab === "original" ? frame.download_url.replace("proof_", "source_") : frame.download_url);
+        $("canvasImg").src = imgUrl;
+      }
+
+      renderCanvasPins();
+      renderFindingsList();
+
+      const blocked = a.summary.hard_blocker_count > 0 || a.summary.fix_count > 0;
+      $("approvalBlockedMsg").classList.toggle("hidden", !blocked);
+      $("btnApproveVersion").disabled = blocked;
+
+      if (a.director_signoff) {
+        $("signoffSummary").classList.remove("hidden");
+        $("signoffSummary").textContent = `Approved by ${a.director_signoff.reviewer_name} on ${(a.director_signoff.signed_at || "").slice(0, 10)} (${a.director_signoff.decision}).`;
+      } else {
+        $("signoffSummary").classList.add("hidden");
+      }
+    }
+
+    function renderCanvasPins() {
+      const a = state.activeAudit;
+      if (!a) return;
+      const layer = $("pinLayer");
+      if (!state.showPins || state.activeTab === "original" || state.activeTab === "concept") {
+        layer.innerHTML = "";
+        return;
+      }
+      layer.innerHTML = (a.findings || []).map((f) => {
+        const [y1, x1, y2, x2] = f.bbox_norm || [100, 100, 200, 200];
+        const cls = f.severity === "FIX" ? "fix" : (f.severity === "WARN" ? "warn" : "pass");
+        const act = state.selectedFindingId === f.id ? "active" : "";
+        return `<button type="button" class="pin-dot ${cls} ${act}" style="top:${y1 / 10}%;left:${x1 / 10}%;" onclick="selectFinding(${f.id})" aria-label="Finding ${f.id}: ${escapeHtml(f.title)}">${f.id}</button>`;
+      }).join("") + (() => {
+        const sel = (a.findings || []).find((x) => x.id === state.selectedFindingId);
+        if (!sel) return "";
+        const [y1, x1, y2, x2] = sel.bbox_norm;
+        return `<div class="spotlight-box" style="top:${y1 / 10}%;left:${x1 / 10}%;width:${(x2 - x1) / 10}%;height:${(y2 - y1) / 10}%;"></div>`;
+      })();
+    }
+
+    function selectFinding(id) {
+      state.selectedFindingId = id;
+      renderCanvasPins();
+      renderFindingsList();
+    }
+
+    function renderFindingsList() {
+      const a = state.activeAudit;
+      if (!a) return;
+      const items = (a.findings || []).filter((f) => state.findingFilter === "all" || f.severity === state.findingFilter);
+      if (!items.length) {
+        $("findingsList").innerHTML = '<p style="color:var(--text-3);font-size:13px;">No findings in this category.</p>';
+        return;
+      }
+      $("findingsList").innerHTML = items.map((f) => {
+        const sevLabel = f.severity === "FIX" ? "Required issue" : (f.severity === "WARN" ? (f.status === "UNVERIFIED" ? "Unverified" : "Recommendation") : "Passed");
+        const badgeCls = f.severity === "FIX" ? "badge-fix" : (f.severity === "WARN" ? "badge-warn" : "badge-pass");
+        const act = state.selectedFindingId === f.id ? "active" : "";
+        return `<div class="finding-card ${act}" onclick="selectFinding(${f.id})">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+            <strong>#${f.id} ${escapeHtml(f.title)}</strong>
+            <span class="badge ${badgeCls}">${sevLabel}</span>
+          </div>
+          <div style="font-size:13px;color:var(--text-2);margin-top:4px;">${escapeHtml(f.detail)}</div>
+          <div style="font-size:13px;margin-top:4px;"><strong>Suggested correction:</strong> ${escapeHtml(f.suggested_fix)}</div>
+          <div class="finding-meta">Rule: ${escapeHtml(f.rule_id || f.category)} &middot; Confidence: ${Math.round((f.confidence || 0.9) * 100)}%</div>
+        </div>`;
+      }).join("");
+    }
+
+    async function loadIntegrations() {
+      const res = await apiFetch("/api/integrations/status");
+      const data = await res.json();
+      const ch = data.channels || {};
+      const names = { slack: "Slack", teams: "Microsoft Teams", whatsapp: "WhatsApp" };
+      $("integrationsGrid").innerHTML = Object.entries(names).map(([k, label]) => {
+        const st = ch[k]?.status === "connected" ? "Connected" : "Verification required";
+        return `<div class="card">
+          <strong>${label}</strong>
+          <div style="margin-top:6px;"><span class="badge">${st}</span></div>
+        </div>`;
+      }).join("");
+    }
+
+    // Event Bindings
+    function initEvents() {
+      [$("btnPublicOpenStudio"), $("btnHeroOpenStudio"), $("btnFinalOpenStudio")].forEach((b) => {
+        b.addEventListener("click", () => state.authenticated ? showStudio() : openUnlockModal());
+      });
+      $("btnCancelUnlock").addEventListener("click", closeUnlockModal);
+      $("unlockForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("btnSubmitUnlock").textContent = COPY.connecting;
+        $("unlockError").classList.add("hidden");
+        try {
+          const res = await fetch("/api/auth/unlock", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ workspace_key: $("unlockKeyInput").value })
+          });
+          if (!res.ok) throw new Error(COPY.invalidKey);
+          state.authenticated = true;
+          $("unlockKeyInput").value = "";
+          closeUnlockModal();
+          showStudio();
+          await loadWorkspaceData();
+        } catch (err) {
+          $("unlockError").textContent = err.message;
+          $("unlockError").classList.remove("hidden");
+        } finally {
+          $("btnSubmitUnlock").textContent = "Unlock workspace";
+        }
+      });
+
+      const doSignOut = async () => {
+        await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+        state.authenticated = false;
+        showPublic();
+      };
+      $("btnSignOut").addEventListener("click", doSignOut);
+      $("btnTopSignOut").addEventListener("click", doSignOut);
+
+      document.querySelectorAll("[data-nav]").forEach((btn) => {
+        btn.addEventListener("click", () => navigateTo(btn.dataset.nav));
+      });
+
+      $("btnMobileMore").addEventListener("click", () => {
+        $("infoModalTitle").textContent = "More";
+        $("infoModalBody").innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button type="button" class="btn" onclick="navigateTo('brands');$('infoModal').classList.add('hidden')">Brands</button>
+            <button type="button" class="btn" onclick="navigateTo('briefs');$('infoModal').classList.add('hidden')">Briefs</button>
+            <button type="button" class="btn" onclick="navigateTo('settings');$('infoModal').classList.add('hidden')">Settings</button>
+            <button type="button" class="btn" onclick="navigateTo('help');$('infoModal').classList.add('hidden')">Help</button>
+          </div>
+        `;
+        $("infoModal").classList.remove("hidden");
+      });
+
+      $("btnThemeToggle").addEventListener("click", () => {
+        const order = ["system", "light", "dark"];
+        applyTheme(order[(order.indexOf(state.theme) + 1) % order.length]);
+      });
+      $("prefThemeSelect").addEventListener("change", (e) => applyTheme(e.target.value));
+
+      $("globalBrandSelect").addEventListener("change", (e) => {
+        state.activeBrandId = e.target.value;
+        populateSelectors();
+      });
+      $("reviewBrandSelect").addEventListener("change", () => {
+        if (state.activeAudit) $("brandSwitchNotice").classList.remove("hidden");
+        updateRunReviewButton();
+      });
+
+      // File upload
+      $("btnChooseFiles").addEventListener("click", (e) => { e.stopPropagation(); $("reviewFileInput").click(); });
+      $("uploadDropzone").addEventListener("click", () => $("reviewFileInput").click());
+      $("reviewFileInput").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        state.activeFile = f;
+        $("selectedFileInfo").textContent = `${f.name} (${Math.round(f.size / 1024)} KB)`;
+        updateRunReviewButton();
+      });
+      $("btnRunReview").addEventListener("click", runReviewUpload);
+
+      // Zoom & canvas controls
+      $("btnZoomIn").addEventListener("click", () => { state.zoom = Math.min(4, +(state.zoom + 0.25).toFixed(2)); $("canvasInner").style.transform = `scale(${state.zoom})`; $("zoomLabel").textContent = `${Math.round(state.zoom * 100)}%`; });
+      $("btnZoomOut").addEventListener("click", () => { state.zoom = Math.max(0.25, +(state.zoom - 0.25).toFixed(2)); $("canvasInner").style.transform = `scale(${state.zoom})`; $("zoomLabel").textContent = `${Math.round(state.zoom * 100)}%`; });
+      $("btnZoomFit").addEventListener("click", () => { state.zoom = 1; $("canvasInner").style.transform = "scale(1)"; $("zoomLabel").textContent = "100%"; });
+      $("btnTogglePins").addEventListener("click", () => { state.showPins = !state.showPins; $("btnTogglePins").textContent = state.showPins ? "Hide annotations" : "Show annotations"; renderCanvasPins(); });
+
+      document.querySelectorAll("#canvasTabGroup .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#canvasTabGroup .seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.activeTab = btn.dataset.ctab;
+          renderReviewDetail();
+        });
+      });
+
+      document.querySelectorAll("#findingFilterGroup .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#findingFilterGroup .seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.findingFilter = btn.dataset.ffilter;
+          renderFindingsList();
+        });
+      });
+
+      $("btnGenerateConcept").addEventListener("click", async () => {
+        if (!state.activeAudit) return;
+        const res = await apiFetch(`/api/audit/${state.activeAudit.audit_id}/rough-fix?frame_index=0`, { method: "POST" });
+        const data = await res.json();
+        state.conceptUrl = data.download_url;
+        $("tabConceptPreview").classList.remove("hidden");
+        $("conceptAdvisoryNote").classList.remove("hidden");
+        state.activeTab = "concept";
+        renderReviewDetail();
+        showToast("Concept preview ready.");
+      });
+
+      $("btnExportPdf").addEventListener("click", () => {
+        if (state.activeAudit) window.open(`/api/audits/${state.activeAudit.audit_id}/pdf`, "_blank");
+      });
+      $("btnDownloadPng").addEventListener("click", () => {
+        const fr = state.activeAudit?.proof_frames?.[0];
+        if (fr) window.open(fr.download_url, "_blank");
+      });
+      $("btnUploadNewVersion").addEventListener("click", () => $("newVersionInput").click());
+      $("newVersionInput").addEventListener("change", async (e) => {
+        const f = e.target.files?.[0];
+        if (!f || !state.activeAudit) return;
+        const fd = new FormData();
+        fd.append("brand_id", state.activeAudit.brand_id);
+        fd.append("parent_audit_id", state.activeAudit.audit_id);
+        fd.append("file", f);
+        const res = await apiFetch("/api/audit/image", { method: "POST", body: fd });
+        state.activeAudit = await res.json();
+        renderReviewDetail();
+        showToast("New version reviewed.");
+      });
+
+      const sendSignoff = async (decision) => {
+        if (!state.activeAudit) return;
+        const note = $("approvalNote").value.trim();
+        const res = await apiFetch(`/api/audits/${state.activeAudit.audit_id}/signoff`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ decision, reviewer_name: "Studio Reviewer", note })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.detail || "Action blocked.");
+          return;
+        }
+        state.activeAudit = await res.json();
+        renderReviewDetail();
+        await loadWorkspaceData();
+        showToast("Approval updated.");
+      };
+      $("btnApproveVersion").addEventListener("click", () => sendSignoff("APPROVED"));
+      $("btnRequestChanges").addEventListener("click", () => sendSignoff("CHANGES_REQUESTED"));
+      $("btnRequestException").addEventListener("click", () => sendSignoff("APPROVED_OVERRIDE"));
+
+      // Projects CRUD
+      $("btnShowCreateProject").addEventListener("click", () => $("createProjectCard").classList.remove("hidden"));
+      $("btnCancelProject").addEventListener("click", () => $("createProjectCard").classList.add("hidden"));
+      $("btnCreateProject").addEventListener("click", async () => {
+        const name = $("projName").value.trim();
+        const brand_id = $("projBrand").value;
+        if (!name) { showToast("Enter a project name."); return; }
+        if (!brand_id) { showToast("Select a brand."); return; }
+        await apiFetch("/api/projects", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, brand_id, description: $("projDesc").value, due_date: $("projDue").value })
+        });
+        $("projName").value = "";
+        $("createProjectCard").classList.add("hidden");
+        showToast("Project created.");
+        await loadWorkspaceData();
+      });
+      $("projectSearch").addEventListener("input", renderProjects);
+      document.querySelectorAll("#projectFilterGroup .seg-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("#projectFilterGroup .seg-btn").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          renderProjects();
+        });
+      });
+
+      // Brands CRUD
+      $("btnToggleAddBrand").addEventListener("click", () => $("addBrandCard").classList.toggle("hidden"));
+      $("btnCancelAddBrand").addEventListener("click", () => $("addBrandCard").classList.add("hidden"));
+      $("chkShowArchivedBrands").addEventListener("change", loadWorkspaceData);
+      $("brandSearch").addEventListener("input", renderBrands);
+      $("btnCreateBrand").addEventListener("click", async () => {
+        const name = $("newBrandName").value.trim();
+        if (!name) { showToast("Enter a brand name."); return; }
+        const fd = new FormData();
+        fd.append("name", name);
+        fd.append("primary_hex_palette", $("newBrandColors").value);
+        fd.append("approved_fonts", $("newBrandFonts").value);
+        fd.append("forbidden_terms", $("newBrandForbidden").value);
+        fd.append("required_disclaimers", $("newBrandDisclaimers").value);
+        const pdf = $("newBrandPdf").files?.[0];
+        if (pdf) fd.append("pdf_file", pdf);
+        await apiFetch("/api/brands/ingest", { method: "POST", body: fd });
+        $("addBrandCard").classList.add("hidden");
+        $("newBrandName").value = "";
+        showToast("Brand guidelines published.");
+        await loadWorkspaceData();
+      });
+
+      // Reviews filter
+      $("reviewSearchInput").addEventListener("input", renderReviewsTable);
+      $("btnClearReviewFilters").addEventListener("click", () => { $("reviewSearchInput").value = ""; renderReviewsTable(); });
+
+      // Briefs
+      const analyzeBrief = async (forceNoBrand = false) => {
+        const fd = new FormData();
+        const bid = forceNoBrand ? "" : $("briefBrandSelect").value;
+        if (bid) fd.append("brand_id", bid);
+        fd.append("brief_text", $("briefTextInput").value || "");
+        const pdf = $("briefPdfInput").files?.[0];
+        if (pdf) fd.append("brief_pdf", pdf);
+        const res = await apiFetch("/api/brief/decode", { method: "POST", body: fd });
+        if (!res.ok) { showToast("Add brief text or a supported PDF."); return; }
+        const data = await res.json();
+        $("briefMismatchBanner").classList.toggle("hidden", !data.brand_mismatch);
+        $("btnBriefNoBrand").classList.toggle("hidden", !data.brand_mismatch);
+        if (data.brand_mismatch) $("briefMismatchBanner").textContent = data.mismatch_warning;
+        $("briefResultCard").classList.remove("hidden");
+        $("briefResultCard").innerHTML = `
+          <h2 style="margin-top:0;font-size:18px;">Summary (${escapeHtml(data.brand_name)})</h2>
+          <p>${escapeHtml(data.executive_summary)}</p>
+          <div class="grid-2">
+            <div><h3>Deliverables</h3><ul>${(data.key_deliverables || []).map((x) => `<li>${escapeHtml(x)}</li>`).join("") || "<li>Not provided</li>"}</ul></div>
+            <div><h3>Questions to confirm</h3><ul>${(data.unanswered_questions || []).map((x) => `<li>${escapeHtml(x)}</li>`).join("") || "<li>None</li>"}</ul></div>
+          </div>
+          <h3>Concept suggestions</h3>
+          <p style="font-size:13px;color:var(--text-3);">Ideas are suggestions, not approved brief requirements.</p>
+          <div class="grid-2">${(data.suggested_ideas || []).map((c) => `<div class="card"><strong>${escapeHtml(c.title)}</strong><p style="font-size:13px;color:var(--text-2);margin-bottom:0;">${escapeHtml(c.visual_direction)}</p></div>`).join("")}</div>
+        `;
+      };
+      $("btnAnalyzeBrief").addEventListener("click", () => analyzeBrief(false));
+      $("btnBriefNoBrand").addEventListener("click", () => analyzeBrief(true));
+
+      // Samples & Simulation
+      $("btnSampleDefective").addEventListener("click", () => runSampleAsset("defective_post"));
+      $("btnSampleCompliant").addEventListener("click", () => runSampleAsset("compliant_post"));
+      $("btnSampleVideo").addEventListener("click", () => runSampleAsset("defective_reel"));
+      $("btnRunIntegrationSim").addEventListener("click", async () => {
+        const brandId = state.activeBrandId || (state.brands[0] && state.brands[0].brand_id);
+        if (!brandId) return;
+        const res = await apiFetch("/api/simulate/bot", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ channel: $("simChannel").value, brand_id: brandId, sample_asset: "defective_post" })
+        });
+        const data = await res.json();
+        $("simOutput").classList.remove("hidden");
+        $("simOutput").innerHTML = `<strong>${COPY.simComplete}</strong><pre style="white-space:pre-wrap;margin:8px 0 0;font-size:13px;">${escapeHtml(data.bot_reply)}</pre>`;
+      });
+
+      // Footer modals
+      $("btnCloseInfoModal").addEventListener("click", () => $("infoModal").classList.add("hidden"));
+      $("btnOpenPrivacy").addEventListener("click", () => {
+        $("infoModalTitle").textContent = "Privacy";
+        $("infoModalBody").innerHTML = "<p>Uploaded creative assets and brand guidelines are scoped to your workspace and processed only for creative review and approval.</p>";
+        $("infoModal").classList.remove("hidden");
+      });
+      $("btnOpenTerms").addEventListener("click", () => {
+        $("infoModalTitle").textContent = "Terms";
+        $("infoModalBody").innerHTML = "<p>Quno provides automated rule checks and advisory suggestions. Final creative and legal sign-off remains the responsibility of authorized human reviewers.</p>";
+        $("infoModal").classList.remove("hidden");
+      });
+      $("btnOpenContact").addEventListener("click", () => {
+        $("infoModalTitle").textContent = "Contact";
+        $("infoModalBody").innerHTML = `
+          <form id="contactForm">
+            <div class="field"><label for="cName">Name</label><input id="cName" class="input" required /></div>
+            <div class="field"><label for="cEmail">Email</label><input id="cEmail" class="input" type="email" required /></div>
+            <div class="field"><label for="cMsg">Message</label><textarea id="cMsg" class="input" required></textarea></div>
+            <button type="submit" class="btn btn-primary">Send message</button>
+          </form>
+        `;
+        $("infoModal").classList.remove("hidden");
+        $("contactForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          await fetch("/api/contact", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: $("cName").value, email: $("cEmail").value, company: "", message: $("cMsg").value })
+          });
+          $("infoModal").classList.add("hidden");
+          showToast("Message sent.");
+        });
+      });
+
+      // Online/offline
+      window.addEventListener("offline", () => $("offlineBanner").classList.remove("hidden"));
+      window.addEventListener("online", () => $("offlineBanner").classList.add("hidden"));
+      if ("serviceWorker" in navigator) navigator.serviceWorker.register("/static/sw.js").catch(() => {});
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        state.deferredPrompt = e;
+        $("btnInstallPwa").classList.remove("hidden");
+      });
+      $("btnInstallPwa").addEventListener("click", async () => {
+        if (!state.deferredPrompt) return;
+        state.deferredPrompt.prompt();
+        state.deferredPrompt = null;
+      });
+    }
+
+    async function boot() {
+      applyTheme(state.theme);
+      initEvents();
+      try {
+        const res = await fetch("/api/auth/session", { credentials: "same-origin" });
+        const data = await res.json();
+        if (data.authenticated) {
+          state.authenticated = true;
+          showStudio();
+          await loadWorkspaceData();
+        } else {
+          showPublic();
+        }
+      } catch {
+        showPublic();
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>

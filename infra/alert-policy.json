@@ -1,0 +1,29 @@
+{
+  "displayName": "BrandGuard Live — Cloud Run 5xx Error Alert",
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "Cloud Run 5xx responses > 2 over 5m",
+      "conditionThreshold": {
+        "filter": "resource.type = \"cloud_run_revision\" AND resource.labels.service_name = \"brandguard-live\" AND metric.type = \"run.googleapis.com/request_count\" AND metric.labels.response_code_class = \"5xx\"",
+        "aggregations": [
+          {
+            "alignmentPeriod": "300s",
+            "perSeriesAligner": "ALIGN_SUM"
+          }
+        ],
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 2,
+        "duration": "0s",
+        "trigger": {
+          "count": 1
+        }
+      }
+    }
+  ],
+  "documentation": {
+    "content": "BrandGuard Live Cloud Run service returned >2 HTTP 5xx responses in 5 minutes. Inspect logs with: `gcloud logging read \"resource.labels.service_name=brandguard-live AND severity>=ERROR\" --limit=20`",
+    "mimeType": "text/markdown"
+  },
+  "enabled": true
+}
